@@ -13,6 +13,10 @@ JS (`package.json`) and Dart (`flutter/pubspec.yaml`) share one version and one 
 
 Apps that cache rasterised pins must include the package version in their image key, so a pixel change never reuses a stale image.
 
+## 1.3.0
+
+- Pixels: `closed` pins are fully opaque (`#E0B450` @ 1.00, was 0.50). At half opacity the map showed through the pin and it was hard to read. `planned` and `maintenance` stay muted.
+
 ## 1.2.1
 
 - Export: per-state pin colours, `STATE_COLORS` (JS, frozen `{ fill, opacity }` per state) and `pinStateColors` (Dart), for things drawn beside the pin such as zoomed-out map dots. Derived from the drawing tables, so they always match the artwork. No fixture changes.

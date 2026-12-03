@@ -40,7 +40,7 @@ final _hex = RegExp(r'^#[0-9a-fA-F]{6}$');
 /// beside the pin (e.g. zoomed-out dots); the pin itself is drawn from this table.
 const pinStateColors = <PinState, ({String fill, double opacity})>{
   PinState.available: (fill: '#0B5A15', opacity: 1.0), // logo green (images/new_logo.png), both kinds
-  PinState.closed: (fill: '#E0B450', opacity: 0.5),
+  PinState.closed: (fill: '#E0B450', opacity: 1.0),
   PinState.planned: (fill: '#8A949C', opacity: 0.5),
   PinState.maintenance: (fill: '#D93C4E', opacity: 0.6),
 };

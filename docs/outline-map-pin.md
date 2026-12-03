@@ -1,10 +1,10 @@
-> **Map pin component.** `@noovoleum/map-pin` (JS/React) and `noovoleum_map_pin` (Flutter) draw the uCollect station pin from props. Like an avatar component, the package only draws. The **app and backend decide** which state, banner and frame each station gets. Source: [noovoleum/ucollect-map-pin](https://github.com/noovoleum/ucollect-map-pin) `v1.2.1`; the code wins when it differs from this page.
+> **Map pin component.** `@noovoleum/map-pin` (JS/React) and `noovoleum_map_pin` (Flutter) draw the uCollect station pin from props. Like an avatar component, the package only draws. The **app and backend decide** which state, banner and frame each station gets. Source: [noovoleum/ucollect-map-pin](https://github.com/noovoleum/ucollect-map-pin) `v1.3.0`; the code wins when it differs from this page.
 
 **In short**
 
 * One pin shape everywhere: the shipped uCollect flag pin (point-up head, circular-arrow logo, dark pole), drawn as vector SVG.
 * 4 states (available, closed, planned, maintenance) × 2 kinds (station, collection point), plus optional partner frame and banner.
-* Non-available states are deliberately muted, so available stations stand out.
+* Available stations use the strongest colour. Closed is opaque yellow; planned and maintenance are muted.
 * Partners own only the frame (pattern + up to 3 colours). uCollect owns the fill, icon, badges and banners.
 * The package contains no business logic. Status mapping, banner rules, stacking order and image caching are the app's job.
 
@@ -13,14 +13,14 @@
 Pin to a tag.
 
 ```bash
-npm i github:noovoleum/ucollect-map-pin#v1.2.1
+npm i github:noovoleum/ucollect-map-pin#v1.3.0
 ```
 
 ```yaml
 # pubspec.yaml
 dependencies:
   noovoleum_map_pin:
-    git: { url: https://github.com/noovoleum/ucollect-map-pin.git, path: flutter, ref: v1.2.1 }
+    git: { url: https://github.com/noovoleum/ucollect-map-pin.git, path: flutter, ref: v1.3.0 }
 ```
 
 ## States and kinds
@@ -30,7 +30,7 @@ dependencies:
 | state | look | meaning for the user |
 |---|---|---|
 | `available` | full colour, logo green `#0B5A15` (both kinds) | works, deposit now |
-| `closed` | muted yellow, bare **Zz** at upper right | outside opening hours |
+| `closed` | opaque yellow `#E0B450`, bare **Zz** at upper right | outside opening hours |
 | `planned` | muted grey | not built yet |
 | `maintenance` | muted red, white X in a red disc at upper right; the station/house icon stays | doesn't work right now |
 
@@ -136,7 +136,7 @@ import { pinSvg } from '@noovoleum/map-pin';
 // App-owned mapping: the package never sees backend strings.
 const STATE = new Map([['active', 'available'], ['closed', 'closed'], ['planned', 'planned']]);
 const Z = { available: 4, closed: 3, maintenance: 2, planned: 1 };
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 
 async function ensurePin(map, box) {
   const state = STATE.get(box.status) ?? 'maintenance';          // unknown → maintenance
@@ -181,7 +181,7 @@ Future<void> addBox(MapLibreMapController c, Box box, double dpr) async {
   final state = stateOf(box.status);
   final kind = box.kind == 'collection_point' ? PinKind.collectionPoint : PinKind.station;
   final banner = state == PinState.planned ? PinBanner.soon : null;
-  final key = 'pin:1.2.1:$state:$kind:$banner:${box.frameKey}:34:$dpr';
+  final key = 'pin:1.3.0:$state:$kind:$banner:${box.frameKey}:34:$dpr';
   final install = installs[key] ??= () async {
     await c.addImage(key, await pinPng(state: state, kind: kind, banner: banner,
         frame: box.frame, size: 34, pixelRatio: dpr));
@@ -211,7 +211,7 @@ maplibre_gl decodes PNGs differently on Android (bitmap density) and iOS (`UIScr
 | decision | why |
 |---|---|
 | Keep the shipped flag pin shape | brand continuity; traced from `ucoflag.png` |
-| Non-available states muted, not high-contrast | available stations must be the most eye-catching; accepted trade-off: muted pins fall below the 3:1 contrast guideline |
+| Planned and maintenance muted, closed opaque | available stations must be the most eye-catching; a half-transparent closed pin let the map show through and was hard to read, so closed is drawn at full opacity |
 | Maintenance keeps the kind icon, X as a badge | a collection point under repair still reads as a collection point |
 | Closed = bare Zz, maintenance = X in a disc, both upper right | the two unavailable states differ by shape, not only colour, and stay readable at 40 px |
 | Partners control only the frame | uCollect owns fill, icon and state treatment |
@@ -234,8 +234,8 @@ JS and Dart versions move together. Committed fixtures are the oracle: `node ver
 | item | link |
 |---|---|
 | Repository | [noovoleum/ucollect-map-pin](https://github.com/noovoleum/ucollect-map-pin) |
-| Release | [v1.2.1](https://github.com/noovoleum/ucollect-map-pin/tree/v1.2.1) |
-| Artwork | [pin.js](https://github.com/noovoleum/ucollect-map-pin/blob/v1.2.1/pin.js) |
-| Dart port | [flutter/lib/src/pin.dart](https://github.com/noovoleum/ucollect-map-pin/blob/v1.2.1/flutter/lib/src/pin.dart) |
-| Changelog | [CHANGELOG.md](https://github.com/noovoleum/ucollect-map-pin/blob/v1.2.1/CHANGELOG.md) |
+| Release | [v1.3.0](https://github.com/noovoleum/ucollect-map-pin/tree/v1.3.0) |
+| Artwork | [pin.js](https://github.com/noovoleum/ucollect-map-pin/blob/v1.3.0/pin.js) |
+| Dart port | [flutter/lib/src/pin.dart](https://github.com/noovoleum/ucollect-map-pin/blob/v1.3.0/flutter/lib/src/pin.dart) |
+| Changelog | [CHANGELOG.md](https://github.com/noovoleum/ucollect-map-pin/blob/v1.3.0/CHANGELOG.md) |
 | App states | [Box Command/Status Separation](https://docs.noovoleum.site/doc/box-commandstatus-separation-puhou7YiSw) |

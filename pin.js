@@ -21,7 +21,7 @@ const ZK = 1.8;                                             // closed: bare Zz (
 const ZZ = [[-2.5, -6.5, 8, 2.6], [7, -14.5, 5, 2.1]];      // [x, y, size, stroke] per Z, badge units
 const BANNER_Y = 62, BANNER_H = 19;
 //                 head fill   group opacity  badge
-const STATE = { available: [null, '1.00', null], closed: ['#E0B450', '0.50', 'zz'],
+const STATE = { available: [null, '1.00', null], closed: ['#E0B450', '1.00', 'zz'],
                 planned: ['#8A949C', '0.50', null], maintenance: ['#D93C4E', '0.60', 'x'] };
 const BRAND = '#0B5A15';                                   // logo green (images/new_logo.png), both kinds
 const KIND = { station: [BRAND, 'uco'], collection_point: [BRAND, 'house'] };
