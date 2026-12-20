@@ -1,34 +1,76 @@
 name: ci
 on:
   push:
+    branches: [main]
   pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   js:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24 }
+        with:
+          node-version: 24
+      - name: Cache TS + React test installs
+        id: ts-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ts18
+            ~/.cache/ts19
+          key: ts-react-5.9-18-19-${{ runner.os }}-v1
       - run: node verify.mjs
-      - name: Types + SSR (React 18 and 19, node16 + bundler resolution)
+      - name: Types + SSR (React 18 and 19, node16 + bundler resolution, parallel)
         run: |
-          for v in 18 19; do
-            d="$RUNNER_TEMP/ts$v"; mkdir -p "$d"; cd "$d"
-            npm i -s --no-audit --no-fund typescript@5.9 @types/react@$v react@$v react-dom@$v @types/react-dom@$v
-            node "$GITHUB_WORKSPACE/dev/typecheck.mjs" "$GITHUB_WORKSPACE"
-          done
+          set -euo pipefail
+          run_ver() {
+            local v=$1
+            local d="$HOME/.cache/ts$v"
+            mkdir -p "$d"
+            if [ ! -d "$d/node_modules/typescript" ]; then
+              (cd "$d" && npm i -s --no-audit --no-fund "typescript@5.9" "@types/react@$v" "react@$v" "react-dom@$v" "@types/react-dom@$v")
+            fi
+            (cd "$d" && node "$GITHUB_WORKSPACE/dev/typecheck.mjs" "$GITHUB_WORKSPACE")
+          }
+          run_ver 18 & p18=$!
+          run_ver 19 & p19=$!
+          rc=0
+          wait "$p18" || rc=1
+          wait "$p19" || rc=1
+          exit "$rc"
 
   flutter:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 15
     defaults:
-      run: { working-directory: flutter }
+      run:
+        working-directory: flutter
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { channel: stable }
+        with:
+          channel: stable
+          cache: true
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('flutter/pubspec.yaml', 'flutter/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
       - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test -r expanded
+      - name: Analyze & Test (parallel)
+        run: |
+          set -euo pipefail
+          flutter analyze & p1=$!
+          flutter test -r expanded & p2=$!
+          rc=0
+          wait "$p1" || rc=1
+          wait "$p2" || rc=1
+          exit "$rc"
